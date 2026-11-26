@@ -42,6 +42,8 @@ public:
                 &sectorsCoordinates,
             std::vector<int> &sectorIds);
 
+  int NFLIGHTS;
+
 private:
   std::mt19937 rng;
   int ROWS;
@@ -52,7 +54,6 @@ private:
   int NCONFIGS;
   int MINSECTORLENGTH;
   int NFLOWS;
-  int NFLIGHTS;
   double MU_DEPARTURES_DIST;
   int MINCONFKEEPTIME;
   int NTIMESINONEHOUR;

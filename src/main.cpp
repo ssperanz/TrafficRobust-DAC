@@ -20,8 +20,8 @@ int main() {
   int COLS = 20;
   int NHOURS = 24;
   int STARTHOUR = 0;
-  int DATA_STARTHOUR = 8;
-  int DATA_TIMEHORIZON_MIN = 2;
+  int DATA_STARTHOUR = 5;
+  int DATA_TIMEHORIZON_MIN = 5;
   int DATA_TIMEHORIZON_MAX = 5;
   int MIN_SECTOR_LENGTH = 3;
   int NCONFIGS = 100;
@@ -30,9 +30,10 @@ int main() {
   int H = 6;
   int T_P = 6;
   double EPSILON = 1e-4;
-  double MU_DEPARTURES_DIST = 0.15;
-  std::vector<int> seeds = {108} /*{42, 78, 103, 108, 123}*/;
-  std::vector<int> datastarthours = {8, 13, 18};
+  double MU_DEPARTURES_DIST = 1.7;
+  std::vector<int> seeds = /*{108}*/ {/*42,*/ 78, 103, 108, 123};
+  std::vector<int> datastarthours = {DATA_STARTHOUR, DATA_STARTHOUR + 5,
+                                     DATA_STARTHOUR + 10};
 
   try {
     std::string timestampPrefix = Logger::makeTimestampPrefix();
@@ -66,9 +67,9 @@ int main() {
 
             Logger::writeIterationsSummaryHeader(
                 summarySeedFileName, ROWS, COLS, NHOURS, STARTHOUR,
-                MIN_SECTOR_LENGTH, NCONFIGS, NFLOWS, NFLIGHTS, H, T_P, EPSILON,
-                MU_DEPARTURES_DIST, dataStartHour, DATA_TIMEHORIZON_MIN,
-                DATA_TIMEHORIZON_MAX, seed);
+                MIN_SECTOR_LENGTH, NCONFIGS, NFLOWS, generator.NFLIGHTS, H, T_P,
+                EPSILON, MU_DEPARTURES_DIST, dataStartHour,
+                DATA_TIMEHORIZON_MIN, DATA_TIMEHORIZON_MAX, seed);
 
             std::cout << "\n=== Seed " << seed
                       << " / p_upperbound = " << std::boolalpha << p_upperbound

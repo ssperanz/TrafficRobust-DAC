@@ -7,21 +7,23 @@ DACCSVGenerator::DACCSVGenerator(int rows, int cols, int nhours, int startHour,
                                  unsigned int seed)
     : ROWS(rows), COLS(cols), NTIMES(nhours * h), STARTHOUR(startHour),
       NSECTORS(0), MINSECTORLENGTH(min_sector_length), NCONFIGS(nconfigs),
-      NFLOWS(NFLOWS), NFLIGHTS(NFLIGHTS), NTIMESINONEHOUR(h),
-      MINCONFKEEPTIME(t_p), EPSILON(epsilon),
-      MU_DEPARTURES_DIST(mu_departures_dist), rng(seed) {}
+      NFLOWS(NFLOWS), NFLIGHTS(0), NTIMESINONEHOUR(h), MINCONFKEEPTIME(t_p),
+      EPSILON(epsilon), MU_DEPARTURES_DIST(mu_departures_dist), rng(seed) {}
 
 // TODO: to fix considering also h and startHour
 double DACCSVGenerator::hourlyFactor(int t) {
   // Picchi di traffico
-  if (t == 0)
-    return 1.8; // 6-7
   if (t == 6)
+    return 1.8; // 6-7
+  if (t == 12)
     return 2.0; // 12-13
-  if (t == 13)
+  if (t == 19)
     return 1.7; // 19-20
 
-  return 0.7 + 0.4 * std::sin(3.14159265 * t / 15.0);
+  double base =
+      0.7 + 0.4 * std::sin(3.14159265 * (t - 6) / (NTIMES / NTIMESINONEHOUR));
+
+  return 1.2 * std::max(0.3, base);
 };
 
 double DACCSVGenerator::calculateAirblockDistance(int COLS, int ab1, int ab2) {
@@ -522,7 +524,7 @@ void DACCSVGenerator::generateDACCSV(const std::string &filename) {
   std::vector<std::vector<int>> remainingConfigs;
 
   for (const auto &config : configs) {
-    if (config.size() < 5) {
+    if (config.size() <= 5) {
       filteredConfigs.push_back(config);
     } else {
       remainingConfigs.push_back(config);
@@ -711,39 +713,69 @@ void DACCSVGenerator::generateDACCSV(const std::string &filename) {
 
   out << "[DEPARTURES]\n";
   out << "id,time,scheduled_departures\n";
-  int nDeparturesForFlow[allTrajectories.size()] = {0};
-  std::uniform_int_distribution<int> flightsDist(0, allTrajectories.size() - 1);
-  std::uniform_int_distribution<int> timeDist(0, NTIMES - 1);
 
-  for (int f = 0; f < NFLIGHTS; f++) {
-    int flowId = flightsDist(rng);
-    nDeparturesForFlow[flowId] += 1;
-  }
-
-  for (int f = 0; f < allTrajectories.size(); f++) {
-    int departures[NTIMES] = {0};
-    for (int flight = 0; flight < nDeparturesForFlow[f]; flight++) {
-      int time = 0;
-      do {
-        time = timeDist(rng);
-      } while (departures[time] >=
-               1); // Ensure only one departure per time slot
-      departures[time] += 1;
-    }
-    for (int t = 0; t < NTIMES; t++) {
-      out << f << "," << t << "," << departures[t] << "\n";
-    }
-  }
+  // int nDeparturesForFlow[allTrajectories.size()] = {0};
+  // std::uniform_int_distribution<int> flightsDist(0, allTrajectories.size() -
+  // 1); std::uniform_int_distribution<int> timeDist(0, NTIMES - 1);
+  //
+  // for (int f = 0; f < NFLIGHTS; f++) {
+  //  int flowId = flightsDist(rng);
+  //  nDeparturesForFlow[flowId] += 1;
+  //}
+  //
+  // for (int f = 0; f < allTrajectories.size(); f++) {
+  //  int departures[NTIMES] = {0};
+  //  for (int flight = 0; flight < nDeparturesForFlow[f]; flight++) {
+  //    int time = 0;
+  //    do {
+  //      time = timeDist(rng);
+  //    } while (departures[time] >=
+  //             1); // Ensure only one departure per time slot
+  //    departures[time] += 1;
+  //  }
+  //  for (int t = 0; t < NTIMES; t++) {
+  //    out << f << "," << t << "," << departures[t] << "\n";
+  //  }
+  //}
 
   // for (int f = 0; f < allTrajectories.size(); f++) {
   //   for (int t = 0; t < NTIMES; t++) {
-  //     double baseDepartures = ingressDist(rng); /* hourlyFactor(t /
-  //                             NTIMESINONEHOUR) /** trafficVolNoise(rng); */
+  //     double baseDepartures =
+  //         ingressDist(rng) *
+  //         hourlyFactor(t / NTIMESINONEHOUR); /** trafficVolNoise(rng); */
   //     int departures = std::max(0, static_cast<int>(baseDepartures));
   //     departures = std::min(departures, 1);
+  //     NFLIGHTS += departures;
   //     out << f << "," << t << "," << departures << "\n";
   //   }
   // }
+
+  out << "[DEPARTURES]\n";
+  out << "id,time,scheduled_departures\n";
+
+  const int nFlows = allTrajectories.size();
+  std::vector<std::vector<int>> departures(nFlows, std::vector<int>(NTIMES, 0));
+  std::uniform_int_distribution<int> flowDist(0, nFlows - 1);
+
+  NFLIGHTS = 0;
+
+  for (int t = 0; t < NTIMES; t++) {
+    double baseDepartures =
+        ingressDist(rng) * hourlyFactor(t / NTIMESINONEHOUR);
+    int nDepartures = std::max(0, static_cast<int>(baseDepartures));
+
+    for (int d = 0; d < nDepartures; d++) {
+      int flow = flowDist(rng);
+      departures[flow][t]++;
+    }
+    NFLIGHTS += nDepartures;
+  }
+
+  for (int f = 0; f < nFlows; f++) {
+    for (int t = 0; t < NTIMES; t++) {
+      out << f << "," << t << "," << departures[f][t] << "\n";
+    }
+  }
 
   out.close();
 
