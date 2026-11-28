@@ -6,6 +6,7 @@
 // #include "utils.h"
 // #include "Writer.h"
 // #include "TestData.h"
+#include "GraphPlotter.h"
 #include "Solver.h"
 #include "Test.h"
 #include "Viewer.h"
@@ -21,8 +22,8 @@ int main() {
   int NHOURS = 24;
   int STARTHOUR = 0;
   int DATA_STARTHOUR = 5;
-  int DATA_TIMEHORIZON_MIN = 5;
-  int DATA_TIMEHORIZON_MAX = 5;
+  int DATA_TIMEHORIZON_MIN = 3;
+  int DATA_TIMEHORIZON_MAX = 3;
   int MIN_SECTOR_LENGTH = 3;
   int NCONFIGS = 100;
   int NFLOWS = 80;
@@ -31,7 +32,7 @@ int main() {
   int T_P = 6;
   double EPSILON = 1e-4;
   double MU_DEPARTURES_DIST = 1.7;
-  std::vector<int> seeds = /*{108}*/ {/*42,*/ 78, 103, 108, 123};
+  std::vector<int> seeds = {108}; /*{42, 78, 103, 108, 123}; */
   std::vector<int> datastarthours = {DATA_STARTHOUR, DATA_STARTHOUR + 5,
                                      DATA_STARTHOUR + 10};
 
@@ -116,6 +117,14 @@ int main() {
               out << "Tempo totale di esecuzione: " << std::fixed
                   << std::setprecision(2) << logger.getElapsedTime()
                   << std::defaultfloat << " secondi." << endl;
+
+              GraphPlotter plotter(data);
+              for (int c = 0; c < NCONFIGS; c++) {
+                plotter.plotConfiguration(c);
+              }
+              for (int f = 0; f < NFLOWS; f++) {
+                plotter.plotTrajectory(f);
+              }
             }
           }
         }

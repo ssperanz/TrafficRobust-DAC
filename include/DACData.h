@@ -107,7 +107,9 @@ public:
   bool checkSimilarity(Configuration &);
 
   int getExcess(int t); // ritorna l'eccesso totale della configurazione
-                        // all'intervallo temporale t
+  // all'intervallo temporale t
+  int getSector(
+      int airblock_id); // restituisce l'indice del settore a cui appartiene
 };
 
 class Flow {

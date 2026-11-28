@@ -93,6 +93,17 @@ bool Configuration::checkSimilarity(Configuration &c2) {
   }
 }
 
+int Configuration::getSector(int airblock_id) {
+  for (int s = 0; s < sectors.size(); s++) {
+    for (int a = 0; a < sectors[s]->airblocks.size(); a++) {
+      if (sectors[s]->airblocks[a]->getIndex() == airblock_id) {
+        return sectors[s]->getIndex();
+      }
+    }
+  }
+  throw std::out_of_range("AirBlock ID not found in any sector");
+}
+
 // FLOW
 
 int Flow::getId() { return id; }

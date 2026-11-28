@@ -516,7 +516,7 @@ void DACCSVGenerator::generateDACCSV(const std::string &filename) {
   std::vector<std::pair<std::pair<int, int>, std::pair<int, int>>>
       sectorsCoordinates;
 
-  configs = partition(0, 0, COLS - 1, ROWS - 1, MINSECTORLENGTH, 64,
+  configs = partition(0, 0, COLS - 1, ROWS - 1, MINSECTORLENGTH, 16,
                       sectorsCoordinates, partitionSectorIds);
 
   /* Estrae tutte le istanze con meno di 5 settori */
@@ -661,9 +661,6 @@ void DACCSVGenerator::generateDACCSV(const std::string &filename) {
   out << "[CONFIGURATIONS]\n";
   out << "id,sectors\n";
 
-  std::uniform_int_distribution<int> nSectorConfDist(2, 15);
-  std::uniform_int_distribution<int> sectorIdDist(0, NSECTORS - 1);
-
   for (int c = 0; c < NCONFIGS; c++) {
     out << c << ",\"";
     for (size_t i = 0; i < configs[c].size(); i++) {
@@ -710,45 +707,6 @@ void DACCSVGenerator::generateDACCSV(const std::string &filename) {
   //-----------------------------
   // DEPARTURES //
   //-----------------------------
-
-  out << "[DEPARTURES]\n";
-  out << "id,time,scheduled_departures\n";
-
-  // int nDeparturesForFlow[allTrajectories.size()] = {0};
-  // std::uniform_int_distribution<int> flightsDist(0, allTrajectories.size() -
-  // 1); std::uniform_int_distribution<int> timeDist(0, NTIMES - 1);
-  //
-  // for (int f = 0; f < NFLIGHTS; f++) {
-  //  int flowId = flightsDist(rng);
-  //  nDeparturesForFlow[flowId] += 1;
-  //}
-  //
-  // for (int f = 0; f < allTrajectories.size(); f++) {
-  //  int departures[NTIMES] = {0};
-  //  for (int flight = 0; flight < nDeparturesForFlow[f]; flight++) {
-  //    int time = 0;
-  //    do {
-  //      time = timeDist(rng);
-  //    } while (departures[time] >=
-  //             1); // Ensure only one departure per time slot
-  //    departures[time] += 1;
-  //  }
-  //  for (int t = 0; t < NTIMES; t++) {
-  //    out << f << "," << t << "," << departures[t] << "\n";
-  //  }
-  //}
-
-  // for (int f = 0; f < allTrajectories.size(); f++) {
-  //   for (int t = 0; t < NTIMES; t++) {
-  //     double baseDepartures =
-  //         ingressDist(rng) *
-  //         hourlyFactor(t / NTIMESINONEHOUR); /** trafficVolNoise(rng); */
-  //     int departures = std::max(0, static_cast<int>(baseDepartures));
-  //     departures = std::min(departures, 1);
-  //     NFLIGHTS += departures;
-  //     out << f << "," << t << "," << departures << "\n";
-  //   }
-  // }
 
   out << "[DEPARTURES]\n";
   out << "id,time,scheduled_departures\n";
