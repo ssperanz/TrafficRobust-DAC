@@ -355,7 +355,7 @@ void GraphPlotter::plotTrajectory(int flowId) {
                "unset mytics\n"
                "set grid xtics ytics front lc rgb '#d0d0d0' lw 1\n"
                "unset colorbox\n"
-               "set key outside top right font 'Helvetica,14'\n");
+               "set key inside top right font 'Helvetica,14'\n");
 
   for (size_t i = 0; i < x.size(); ++i) {
     plot.gnuplot(
@@ -365,12 +365,12 @@ void GraphPlotter::plotTrajectory(int flowId) {
         " fc rgb '#74b5ff' fs solid 0.4 border lc rgb '#5ba7ff' behind\n");
   }
 
-  plot.drawWithVecs("lines", x, y)
-      .lineColor("#5ba7ff")
-      .lineWidth(4)
-      //.pointType(7)
-      //.pointSize(0.8)
-      .label("Traiettoria");
+  // plot.drawWithVecs("lines", x, y)
+  //     .lineColor("#5ba7ff")
+  //     .lineWidth(5)
+  //     //.pointType(7)
+  //     //.pointSize(0.8)
+  //     .label("Traiettoria");
 
   std::vector<double> startX = {x.front()};
   std::vector<double> startY = {y.front()};
@@ -395,7 +395,7 @@ void GraphPlotter::plotTrajectory(int flowId) {
 
   Figure fig = {{plot}};
   Canvas canvas = {{fig}};
-  canvas.size(1200, 1000);
+  canvas.size(1000, 1000);
 
   canvas.save("trajectory_flow_" + std::to_string(flowId) + ".png");
 }
